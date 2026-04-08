@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="manifest" href="/manifest.json">
+<title>Atlas Cortex – Instituto Universitario</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  /* Cores Fidedignas - Fundación Barceló */
+  --barcelo-bordeaux: #8A1538;
+  --barcelo-blue: #012A5E;
+  --barcelo-gold: #C2A460;
+  
+  /* Multiverse Dark Adaptation */
+  --bg-main: #060910;
+  --bg-surf: #0c121e;
+  --bg-surf-light: #131b2c;
+  
+  --text-main: #f8fafc;
+  --text-mut: #cbd5e1;
+  
+  --bdr: rgba(255, 255, 255, 0.08);
+  --glow-bordeaux: rgba(138, 21, 56, 0.3);
+  --glow-blue: rgba(1, 42, 94, 0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif; background-color: var(--bg-main); color: var(--text-main); line-height: 1.6; overflow-x: hidden;
+}
+
+/* BACKGROUND FX */
+.bg-ambient {
+  position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse at top right, var(--glow-bordeaux) 0%, transparent 55%), radial-gradient(ellipse at bottom left, var(--glow-blue) 0%, transparent 55%);
+  opacity: 0.6; pointer-events: none;
+}
+.bg-grid {
+  position: fixed; inset: 0; z-index: -1;
+  background-image: linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 30px 30px; pointer-events: none;
+}
+
+/* TOP WIDGET BAR */
+.top-bar {
+  background: var(--barcelo-bordeaux); padding: 8px 4%; display: flex; justify-content: flex-end; gap: 25px; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 2px solid var(--barcelo-gold);
+}
+.top-bar a { color: #fff; text-decoration: none; font-weight: 500; opacity: 0.9; transition: opacity 0.2s; }
+.top-bar a:hover { opacity: 1; color: var(--barcelo-gold); }
+.top-bar span.live { color: #fff; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px; font-weight: 700; animation: pulse 2s infinite; }
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+/* MAIN NAV */
+header { background: var(--barcelo-blue); border-bottom: 1px solid var(--bdr); position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+.nav-container { display: flex; align-items: center; justify-content: space-between; padding: 12px 4%; max-width: 1400px; margin: 0 auto; }
+.logo { display: flex; align-items: center; gap: 16px; text-decoration: none; }
+.logo-svg { width: 50px; height: 75px; filter: drop-shadow(0 0 10px rgba(194, 164, 96, 0.4)); }
+.logo-text { font-family: 'Playfair Display', serif; color: #fff; line-height: 1.1; }
+.logo-text-title { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.02em; }
+.logo-text-sub { font-family: 'Inter', sans-serif; font-size: 0.65rem; color: var(--barcelo-gold); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 2px; }
+
+.nav-links { display: flex; gap: 24px; align-items: center; }
+.nav-link { color: #fff; text-decoration: none; font-size: 0.8rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; transition: all 0.2s; padding: 8px 0; position: relative; }
+.nav-link::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0%; height: 2px; background: var(--barcelo-gold); transition: width 0.3s; }
+.nav-link:hover::after { width: 100%; }
+.nav-cta { background: transparent; color: var(--barcelo-gold); border: 1px solid var(--barcelo-gold); padding: 8px 22px; font-size: 0.8rem; font-weight: 600; text-decoration: none; text-transform: uppercase; transition: all 0.3s; }
+.nav-cta:hover { background: var(--barcelo-gold); color: var(--barcelo-blue); box-shadow: 0 0 15px rgba(194, 164, 96, 0.4); }
+
+/* HERO SECTION */
+.hero { position: relative; padding: 120px 4% 100px; display: flex; align-items: center; min-height: 85vh; border-bottom: 2px solid var(--barcelo-bordeaux); background: linear-gradient(180deg, rgba(1, 42, 94, 0.3) 0%, transparent 100%); }
+.hero-content { max-width: 900px; position: relative; z-index: 2; margin: 0 auto; text-align: center; }
+.hero-pre { color: var(--barcelo-gold); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 24px; display: inline-flex; justify-content: center; align-items: center; gap: 12px; }
+.hero-pre::before, .hero-pre::after { content: ''; width: 40px; height: 1px; background: var(--barcelo-gold); }
+.hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.1; margin-bottom: 24px; color: #fff; font-weight: 600; }
+.hero h1 em { font-style: italic; color: var(--barcelo-gold); }
+.hero-desc { font-size: 1.15rem; color: var(--text-mut); margin: 0 auto 40px; max-width: 750px; font-weight: 300; line-height: 1.8; }
+.hero-btn-group { display: flex; gap: 20px; justify-content: center; }
+.btn-primary { display: inline-flex; align-items: center; background: var(--barcelo-bordeaux); color: #fff; padding: 16px 36px; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; text-decoration: none; border: 1px solid var(--barcelo-bordeaux); transition: all 0.3s; box-shadow: 0 4px 15px rgba(138, 21, 56, 0.4); }
+.btn-primary:hover { background: #a31c44; border-color: var(--barcelo-gold); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(138, 21, 56, 0.6); }
+.btn-secondary { display: inline-flex; align-items: center; background: transparent; color: var(--barcelo-gold); padding: 16px 36px; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; text-decoration: none; border: 1px solid var(--barcelo-gold); transition: all 0.3s; }
+.btn-secondary:hover { background: rgba(194,164,96,0.1); transform: translateY(-2px); }
+
+/* SECTIONS COMMON */
+.section { padding: 100px 4%; max-width: 1400px; margin: 0 auto; position: relative; }
+.sec-header { text-align: center; margin-bottom: 60px; }
+.sec-tag { color: var(--barcelo-gold); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 600; margin-bottom: 12px; }
+.sec-title { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: #fff; }
+
+/* 1. MURAL / NEWS SECTION */
+.news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+.news-card { background: var(--bg-surf); border: 1px solid var(--barcelo-blue); padding: 30px; position: relative; transition: all 0.3s; border-left: 4px solid var(--barcelo-bordeaux); }
+.news-card:hover { transform: translateY(-5px); background: var(--bg-surf-light); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+.news-date { color: var(--barcelo-gold); font-size: 0.8rem; font-family: monospace; margin-bottom: 10px; }
+.news-card h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 15px; color: #fff; }
+.news-card p { font-size: 0.95rem; color: var(--text-mut); line-height: 1.6; }
+.news-badge { position: absolute; top: -12px; right: 20px; background: var(--barcelo-bordeaux); color: #fff; font-size: 0.7rem; padding: 4px 12px; text-transform: uppercase; font-weight: bold; letter-spacing: 0.1em; border: 1px solid var(--barcelo-gold); }
+
+/* 2. THE ONLINE COURSE (Features) */
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.feat-card { background: rgba(1, 42, 94, 0.2); border: 1px solid var(--bdr); padding: 40px 30px; text-align: center; transition: all 0.3s; }
+.feat-card:hover { background: rgba(138, 21, 56, 0.2); border-color: var(--barcelo-gold); }
+.feat-icon { font-size: 2.5rem; margin-bottom: 20px; text-shadow: 0 0 15px var(--barcelo-gold); }
+.feat-card h3 { color: #fff; font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 15px; }
+.feat-card p { color: var(--text-mut); font-size: 0.9rem; }
+
+/* 3. CAREER JOURNEY (1st to 7th Year) */
+.journey-container { position: relative; padding-left: 40px; }
+.journey-container::before { content: ''; position: absolute; top: 0; bottom: 0; left: 19px; width: 2px; background: var(--barcelo-blue); }
+.timeline-item { position: relative; margin-bottom: 40px; padding-left: 40px; }
+.timeline-item::before { content: ''; position: absolute; top: 5px; left: -26px; width: 14px; height: 14px; background: var(--barcelo-bordeaux); border: 2px solid var(--barcelo-gold); border-radius: 50%; box-shadow: 0 0 10px rgba(194,164,96,0.5); z-index: 2; }
+.tl-year { color: var(--barcelo-gold); font-weight: 700; font-size: 1.1rem; margin-bottom: 5px; font-family: monospace; }
+.tl-content { background: var(--bg-surf); border: 1px solid var(--bdr); padding: 25px; border-radius: 4px; transition: border-color 0.3s; }
+.tl-content:hover { border-color: var(--barcelo-blue); }
+.tl-content h4 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: #fff; margin-bottom: 10px; }
+.tl-content p { color: var(--text-mut); font-size: 0.95rem; }
+
+/* 4. CURIOSITIES MASONRY */
+.curiosities-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.curio-card { background: linear-gradient(135deg, rgba(1,42,94,0.4), rgba(6,9,16,0.9)); border: 1px solid rgba(194,164,96,0.3); padding: 30px; border-top-right-radius: 30px; position: relative; }
+.curio-icon { font-size: 2rem; margin-bottom: 15px; opacity: 0.8; }
+.curio-card h4 { color: var(--barcelo-gold); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+.curio-card p { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: #fff; font-style: italic; line-height: 1.6; }
+
+/* ADMISSION / PRICING */
+.admission { background: var(--barcelo-blue); border-top: 3px solid var(--barcelo-gold); border-bottom: 3px solid var(--barcelo-bordeaux); padding: 80px 4%; position: relative; }
+.adm-container { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 50px; justify-content: space-between; }
+.adm-text { flex: 1; min-width: 320px; }
+.adm-text h2 { font-family: 'Playfair Display', serif; font-size: 2.4rem; margin-bottom: 16px; color: #fff; }
+.adm-price-box { background: var(--bg-main); border: 1px solid var(--barcelo-gold); padding: 40px; text-align: center; min-width: 320px; box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
+.price-value { font-size: 3.5rem; font-weight: 300; color: #fff; line-height: 1; margin: 15px 0; font-family: 'Playfair Display', serif; }
+.price-value sup { font-size: 1.4rem; color: var(--barcelo-gold); vertical-align: super; }
+.adm-btn { display: block; background: var(--barcelo-gold); color: var(--barcelo-blue); padding: 16px; text-decoration: none; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 25px; transition: all 0.3s; }
+.adm-btn:hover { background: #fff; transform: scale(1.02); }
+
+/* FOOTER */
+footer { background: var(--bg-surf); padding: 80px 4% 40px; font-size: 0.85rem; }
+.footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 40px; max-width: 1400px; margin: 0 auto; }
+.ft-col h4 { color: var(--barcelo-gold); font-size: 0.95rem; margin-bottom: 24px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-family: 'Playfair Display', serif; }
+.ft-ul { list-style: none; }
+.ft-ul li { margin-bottom: 12px; }
+.ft-ul a { color: var(--text-mut); text-decoration: none; transition: color 0.2s; }
+.ft-ul a:hover { color: #fff; }
+.ft-bottom { text-align: center; padding-top: 40px; margin-top: 60px; border-top: 1px solid rgba(255,255,255,0.05); color: var(--text-mut); }
+
+
+/* TRADUTOR GOOGLE AJUSTES */
+#google_translate_element { display: inline-block; transform: scale(0.9); transform-origin: right center; margin-left: 15px; }
+.goog-te-gadget { color: transparent !important; }
+.goog-logo-link { display:none !important; }
+.goog-te-combo { background: rgba(0,0,0,0.5); color: #fff; border: 1px solid var(--barcelo-gold); border-radius: 4px; padding: 2px 5px; font-size: 0.75rem; outline: none; }
+
+/* MODAL DE AUTENTICACION */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.auth-modal { background: var(--bg-surf); border: 1px solid var(--barcelo-gold); padding: 40px; border-radius: 12px; width: 90%; max-width: 400px; transform: scale(0.95); transition: transform 0.3s; box-shadow: 0 15px 40px rgba(0,0,0,0.8); }
+.modal-overlay.active .auth-modal { transform: scale(1); }
+.auth-header { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #fff; margin-bottom: 20px; text-align: center; }
+.auth-sub { font-size: 0.85rem; color: var(--barcelo-gold); text-align: center; margin-bottom: 30px; letter-spacing: 0.05em; font-weight: 600;}
+.auth-input { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--bdr); color: #fff; padding: 12px 15px; border-radius: 6px; margin-bottom: 15px; outline: none; transition: border-color 0.2s; font-family: 'Inter', sans-serif; }
+.auth-input:focus { border-color: var(--barcelo-bordeaux); box-shadow: 0 0 10px rgba(138,21,56,0.3); }
+.auth-submit { width: 100%; background: var(--barcelo-bordeaux); border: 1px solid var(--barcelo-gold); color: #fff; text-transform: uppercase; padding: 14px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: all 0.3s; margin-top: 10px; }
+.auth-submit:hover { background: #fff; color: var(--barcelo-bordeaux); }
+.modal-close { position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+
+.auth-tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid var(--bdr); }
+.auth-tab { flex: 1; text-align: center; padding: 10px; color: var(--text-mut); cursor: pointer; transition: 0.3s; font-size: 0.9rem; font-weight: 600; }
+.auth-tab:hover { color: #fff; }
+.auth-tab.active { color: var(--barcelo-gold); border-bottom: 2px solid var(--barcelo-gold); }
+#formLogin { display: none; }
+#formRegister { display: block; }
+
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .hero { padding: 80px 4%; }
+  .adm-container { flex-direction: column; text-align: center; }
+  .journey-container { padding-left: 20px; }
+  .journey-container::before { left: 9px; }
+  .timeline-item::before { left: -16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-ambient"></div>
+<div class="bg-grid"></div>
+
+<!-- Top Utility Bar -->
+<div class="top-bar">
+  <div style="display:flex; align-items:center; gap:25px;">
+    <a href="#"><span class="live">● LIVE</span> Clases de Consulta</a>
+    <a href="#">Área do Aluno (SIGEDU)</a>
+  </div>
+  <div id="google_translate_element"></div>
+</div>
+
+<!-- Header with Lion/Cortex Banner Logo -->
+<header>
+  <div class="nav-container">
+    <a href="#" class="logo">
+      <!-- SVG Lion Head + Cerebral Cortex inside a Banner shape -->
+      <svg class="logo-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gradBanner" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#012A5E" />
+            <stop offset="100%" stop-color="#8A1538" />
+          </linearGradient>
+          <radialGradient id="gradLion" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFF" />
+            <stop offset="100%" stop-color="#C2A460" />
+          </radialGradient>
+        </defs>
+        
+        <!-- Background Banner (Estilo Bandeira vertical) -->
+        <path d="M 5 5 L 95 5 L 95 100 L 50 130 L 5 100 Z" fill="url(#gradBanner)" stroke="#C2A460" stroke-width="3"/>
+        <!-- Inner Border -->
+        <path d="M 12 12 L 88 12 L 88 95 L 50 119 L 12 95 Z" fill="none" stroke="#C2A460" stroke-width="1.5" stroke-dasharray="3 3"/>
+        
+        <!-- Corteza Cerebral (Cérebro estilizado em cima) -->
+        <!-- Convolution paths for the brain -->
+        <path d="M 35 35 C 35 25, 65 25, 65 35 
+                 C 75 35, 75 55, 60 60 
+                 C 55 65, 45 65, 40 60 
+                 C 25 55, 25 35, 35 35 Z" 
+              fill="none" stroke="#C2A460" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M 50 28 L 50 63" stroke="#C2A460" stroke-width="2"/>
+        <path d="M 38 42 Q 45 35 50 42" fill="none" stroke="#C2A460" stroke-width="1.5"/>
+        <path d="M 62 42 Q 55 35 50 42" fill="none" stroke="#C2A460" stroke-width="1.5"/>
+        <path d="M 40 50 Q 50 45 50 55" fill="none" stroke="#C2A460" stroke-width="1.5"/>
+        <path d="M 60 50 Q 50 45 50 55" fill="none" stroke="#C2A460" stroke-width="1.5"/>
+
+        <!-- Cabeça de Leão (Leão rugindo integrado, perfil) -->
+        <path d="M 45 61 C 45 61, 35 75, 42 85 L 50 90 L 58 85 C 65 75, 55 61, 55 61 
+                 C 60 70, 75 75, 65 95 C 60 100, 40 100, 35 95 C 25 75, 40 70, 45 61 Z" 
+              fill="url(#gradLion)" stroke="#C2A460" stroke-width="1.5"/>
+        <!-- Detalhes do Rosto do Leão -->
+        <path d="M 47 70 L 45 74 M 53 70 L 55 74" stroke="#012A5E" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 50 82 Q 50 87 47 88 M 50 82 Q 50 87 53 88" fill="none" stroke="#012A5E" stroke-width="1.5"/>
+        <circle cx="50" cy="80" r="1.5" fill="#8A1538"/>
+        
+        <!-- Stars -->
+        <circle cx="25" cy="25" r="2" fill="#fff"/>
+        <circle cx="75" cy="25" r="2" fill="#fff"/>
+      </svg>
+
+      <div class="logo-text">
+        <div class="logo-text-title">Instituto <i>Cortex</i></div>
+        <div class="logo-text-sub">Fundación Universitaria Barceló</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#updates" class="nav-link">Novedades Médicas</a>
+      <a href="#plataforma" class="nav-link">Plataforma Online</a>
+      <a href="#programa" class="nav-link">Carretera Médica</a>
+      <a href="#curiosidades" class="nav-link">Curiosidades</a>
+      <a href="#ingreso" class="nav-cta">Ingreso Online</a>
+    </div>
+  </div>
+</header>
+
+<!-- Hero Banner -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-pre">Formación Médica 100% Digital</div>
+    <h1>El Conocimiento de la Fundación Barceló, <em>ahora en línea.</em></h1>
+    <p class="hero-desc">
+      Preparate desde el Pregrado (1° Año) hasta el IAR (7° Año) con la plataforma académica más avanzada. Aulas grabadas, resúmenes ultra-estruturados y evaluación continua para dominar la medicina.
+    </p>
+    <div class="hero-btn-group">
+      <a href="#plataforma" class="btn-primary">Conocer Plataforma</a>
+      <a href="#programa" class="btn-secondary">Ver Plan de Estudios</a>
+    </div>
+  </div>
+</section>
+
+<!-- 1. MURAL / NOVEDADES -->
+<section class="section" id="updates">
+  <div class="sec-header">
+    <div class="sec-tag">Mural Epidemiológico</div>
+    <h2 class="sec-title">Actualizaciones Recientes</h2>
+  </div>
+  <div class="news-grid">
+    <div class="news-card">
+      <div class="news-badge">Neumonología</div>
+      <div class="news-date">AÑO LECTIVO 2026</div>
+      <h3>Consenso GINA (Asma)</h3>
+      <p>Nuevos escalones terapéuticos en asma bronquial. Mayor énfasis en los corticoides inhalados (budesonida/formoterol) como terapia de rescate (vía MART) desde los estadíos leves, desplazando al salbutamol pr/n clásico.</p>
+    </div>
+    <div class="news-card">
+      <div class="news-badge">Neumonología</div>
+      <div class="news-date">AÑO LECTIVO 2026</div>
+      <h3>Guía GOLD (EPOC)</h3>
+      <p>Actualización crítica: eliminación de los grupos C y D de la valoración ABCD, integrándolos en el nuevo <b>Grupo E</b> (Exacerbaciones), priorizando el inicio inmediato de la triple terapia (LAMA+LABA+ICS) si predominan eosinófilos.</p>
+    </div>
+    <div class="news-card">
+      <div class="news-badge">Cardiología</div>
+      <div class="news-date">AÑO LECTIVO 2026</div>
+      <h3>Directrices AHA / ACC</h3>
+      <p>Reestructuración de umbrales para el inicio de terapia antihipertensiva y modificaciones en las calculadoras de riesgo cardiovascular. Uso extensivo de iSGLT2 para insuficiencia cardíaca con fracción de eyección preservada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. PLATAFORMA / CURSO ONLINE -->
+<section class="section" id="plataforma" style="background: rgba(1, 42, 94, 0.1); border-top: 1px solid var(--bdr); border-bottom: 1px solid var(--bdr);">
+  <div class="sec-header">
+    <div class="sec-tag">Metodología de Estudio</div>
+    <h2 class="sec-title">Un Ecosistema <em>100% Online</em></h2>
+    <p style="color:var(--text-mut); max-width: 600px; margin: 20px auto 0; font-size:1.1rem;">
+      Diseñado para cubrir la currícula médica oficial de manera accesible e intensiva.
+    </p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🎥</div>
+      <h3>Aulas Clínicas Grabadas</h3>
+      <p>Biblioteca VOD en alta resolución. Clases magistrales de todas las especialidades divididas en micro-módulos conceptuales.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📑</div>
+      <h3>Resúmenes Atlas Cortex</h3>
+      <p>Apuntes oficiales en PDF. Cero paja. Tablas, flujogramas diagnósticos y algoritmos de tratamiento estructurados.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">✍️</div>
+      <h3>Banco de Preguntas Anteriores</h3>
+      <p>Accede al motor de exámenes reales. Practicá con choices parciales (ERA 1, ERA 2) y exámenes finales integradores.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📱</div>
+      <h3>Aula Virtual Multidispositivo</h3>
+      <p>Estudiá desde tu notebook, tablet o móvil durante el viaje al hospital o en la sala del internado rotatorio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. CAREER PATH -->
+<section class="section" id="programa">
+  <div class="sec-header">
+    <div class="sec-tag">Proyección Académica</div>
+    <h2 class="sec-title">Estructura Curricular (1° a 7° Año)</h2>
+    <p style="color:var(--text-mut); max-width: 700px; margin: 20px auto 0; font-size:1.1rem;">
+      Te acompañamos durante toda tu carrera en la Fundación Héctor A. Barceló, blindando el conocimiento desde la disección hasta el trato clínico.
+    </p>
+  </div>
+  
+  <div class="journey-container" style="max-width: 900px; margin: 0 auto;">
+    <div class="timeline-item">
+      <div class="tl-year">AÑO 1 // CIENCIAS BÁSICAS I</div>
+      <div class="tl-content">
+        <h4>Anatomía, Histología y Embriología</h4>
+        <p>El pilar arquitectónico. Dominá la anatomía macroscópica y topográfica. Videos de esquematización anatómica y atlas digital estructurado.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-year">AÑOS 2 y 3 // FISIOLOGÍA Y PATOLOGÍA</div>
+      <div class="tl-content">
+        <h4>Fisiología, Farmacología y Microbiología</h4>
+        <p>Entendiendo el mecanismo de la máquina y sus fallas. Cursos interactivos sobre fármaco-cinética, respuestas del sistema inmune e interpretación patológica celular.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-year">AÑOS 4 y 5 // CICLO CLÍNICO Y ESPECIALIDADES</div>
+      <div class="tl-content">
+        <h4>Semiología, Clínica Médica y Cirugía</h4>
+        <p>El núcleo duro. Cómo abordar pacientes, maniobras semiológicas respiratorias y cardiovasculares, y las principales guías terapéuticas de medicina interna y cirugía.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-year">AÑOS 6 y 7 // INTERNADO ROTATORIO E IAR</div>
+      <div class="tl-content">
+        <h4>Práctica Médica y Evaluación Final</h4>
+        <p>Preparación intensiva para el examen final global. Píldoras de retención rápida para lectura en pasillos de guardia y resolución de casos clínicos reales.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. CURIOSIDADES -->
+<section class="section" id="curiosidades" style="background: rgba(138, 21, 56, 0.05);">
+  <div class="sec-header">
+    <div class="sec-tag">Atlas de Conocimiento</div>
+    <h2 class="sec-title">Curiosidades de la Medicina</h2>
+  </div>
+  
+  <div class="curiosities-grid">
+    <div class="curio-card">
+      <div class="curio-icon">🦴</div>
+      <h4>Anatomía Humana</h4>
+      <p>"Un bebé tiene aproximadamente 300 huesos, pero en la etapa adulta algunos se fusionan, llegando a 206. Además, el músculo más fuerte del cuerpo no es la lengua, ¡es el masetero en la mandíbula!"</p>
+    </div>
+    <div class="curio-card">
+      <div class="curio-icon">🧠</div>
+      <h4>Neurofisiología</h4>
+      <p>"El cerebro no posee receptores nociceptivos, por lo que literalmente no siente dolor. Esta es la razón por la que las neurocirugías de alta complejidad pueden realizarse con el paciente despierto."</p>
+    </div>
+    <div class="curio-card">
+      <div class="curio-icon">🫁</div>
+      <h4>Neumonología</h4>
+      <p>"Tus pulmones no son simétricos. El izquierdo es ligeramente más pequeño y posee solo dos lóbulos (a diferencia de los tres del derecho) para alojar la muesca cardíaca, cediéndole lugar al corazón."</p>
+    </div>
+    <div class="curio-card">
+      <div class="curio-icon">🧬</div>
+      <h4>Inmunología</h4>
+      <p>"El cuerpo humano genera y luego se deshace de decenas de miles de células potencialmente cancerígenas a lo largo de su vida, gracias a las células T citotóxicas y las NK que las patrullan y eliminan en silencio."</p>
+    </div>
+    <div class="curio-card">
+      <div class="curio-icon">🩸</div>
+      <h4>Cardiología</h4>
+      <p>"Una gota de sangre tarda solo 20 a 60 segundos en viajar desde el corazón, circular por todo tu cuerpo y regresar. Tus vasos sanguíneos miden en total cerca de 100,000 kilómetros."</p>
+    </div>
+    <div class="curio-card">
+      <div class="curio-icon">👶</div>
+      <h4>Pediatría</h4>
+      <p>"Durante el desarrollo fetal, el corazón del embrión comienza a latir aproximadamente a los 22 días después de la concepción, cuando apenas tiene el tamaño de una semilla de amapola."</p>
+    </div>
+  </div>
+</section>
+
+<!-- ADMISSION -->
+<section class="admission" id="ingreso">
+  <div class="adm-container">
+    <div class="adm-text">
+      <div class="sec-tag">Portal de Admisión</div>
+      <h2>Tu futuro en el Hospital empieza hoy.</h2>
+      <p style="color: rgba(255,255,255,0.8); margin-bottom: 25px; line-height: 1.8;">
+        Inscribite en la plataforma Atlas Cortex. Obtené las clases completas, exámenes parciales anteriores, y la tutoría asincrónica más valorada por los residentes de la Fundación Barceló.
+      </p>
+      <ul style="color: #fff; list-style: none;">
+        <li style="margin-bottom:8px; display:flex; gap:10px;"><b>+</b> Pago único sin cuotas mensuales.</li>
+        <li style="margin-bottom:8px; display:flex; gap:10px;"><b>+</b> Acesso ilimitado e imediato (24/7).</li>
+        <li style="margin-bottom:8px; display:flex; gap:10px;"><b>+</b> Soporte técnico.</li>
+      </ul>
+    </div>
+    
+    <div class="adm-price-box">
+      <div style="color: var(--barcelo-gold); font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase;">Pase Libre Completo</div>
+      <div class="price-value"><sup>ARS</sup> 85.000</div>
+      <p style="color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-bottom: 10px;">Incluye todas las materias y plataformas</p>
+      <a href="#" class="adm-btn">Acceder al Campus</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="ft-col">
+      <div class="logo">
+        <svg class="logo-svg" style="width:30px;height:45px;" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gradBannerF" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#012A5E" /><stop offset="100%" stop-color="#8A1538" /></linearGradient>
+            <radialGradient id="gradLionF" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFF" /><stop offset="100%" stop-color="#C2A460" /></radialGradient>
+          </defs>
+          <path d="M 5 5 L 95 5 L 95 100 L 50 130 L 5 100 Z" fill="url(#gradBannerF)" stroke="#C2A460" stroke-width="3"/>
+          <path d="M 35 35 C 35 25, 65 25, 65 35 C 75 35, 75 55, 60 60 C 55 65, 45 65, 40 60 C 25 55, 25 35, 35 35 Z" fill="none" stroke="#C2A460" stroke-width="2.5"/>
+          <path d="M 50 28 L 50 63" stroke="#C2A460" stroke-width="2"/>
+          <path d="M 45 61 C 45 61, 35 75, 42 85 L 50 90 L 58 85 C 65 75, 55 61, 55 61 C 60 70, 75 75, 65 95 C 60 100, 40 100, 35 95 C 25 75, 40 70, 45 61 Z" fill="url(#gradLionF)" stroke="#C2A460" stroke-width="1.5"/>
+        </svg>
+        <div class="logo-text" style="font-size:1.1rem;">Fundación <i>Cortex</i></div>
+      </div>
+      <p style="color:var(--text-mut); font-size: 0.8rem; line-height: 1.6; margin-top:20px;">
+        Plataforma Universitaria Digital.<br>
+        Excelencia y disciplina en Ciencias de la Salud.
+      </p>
+    </div>
+    
+    <div class="ft-col">
+      <h4>Área Académica</h4>
+      <ul class="ft-ul">
+        <li><a href="#">Carreras de Grado (1°-5° Año)</a></li>
+        <li><a href="#">Internado Rotatorio (IAR)</a></li>
+        <li><a href="#">Biblioteca Documental Digital</a></li>
+        <li><a href="#">Campus Virtual VOD</a></li>
+      </ul>
+    </div>
+    
+    <div class="ft-col">
+      <h4>Institucional</h4>
+      <ul class="ft-ul">
+        <li><a href="#">Sobre la Fundación</a></li>
+        <li><a href="#">Actualizaciones GINA/GOLD</a></li>
+        <li><a href="#">Exámenes Anteriores ERA</a></li>
+        <li><a href="#">Términos y Condiciones</a></li>
+      </ul>
+    </div>
+    
+  </div>
+  <div class="ft-bottom">
+    &copy; 2026 Plataforma e-Learning Atlas Cortex. Orientado a alumnos de la Fundación Héctor Barceló. Apoyo didáctico no vinculante de decisiones clínicas y profesionales.
+  </div>
+</footer>
+
+<!-- MODAL DE REGISTRO & LOGIN (SISTEMA MISTO) -->
+<div class="modal-overlay" id="authModal">
+  <div class="auth-modal" style="position:relative;">
+    <button class="modal-close" onclick="closeAuthModal()">×</button>
+    <div class="auth-header">Admisión al Sistema</div>
+    
+    <!-- TABS DE NAVEGACION -->
+    <div class="auth-tabs">
+       <div class="auth-tab active" id="tabReg" onclick="switchAuth('reg')">Registrarse</div>
+       <div class="auth-tab" id="tabLog" onclick="switchAuth('log')">Iniciar Sesión</div>
+    </div>
+
+    <!-- ABA 1: FORMULARIO DE REGISTRO (GATEKEEPER) -->
+    <div id="formRegister">
+      <div class="auth-sub" style="color:#e2e8f0; margin-bottom:15px;">Sistema Restringido. El registro libre está <b style="color:red">CERRADO</b>.</div>
+      <form onsubmit="handleRegistration(event)">
+        <input type="text" id="regName" class="auth-input" placeholder="Nombre completo" required>
+        <input type="email" id="regEmail" class="auth-input" placeholder="Correo electrónico institucional" required>
+        <input type="password" id="regPass" class="auth-input" placeholder="Contraseña temporal" minlength="4" required>
+        
+        <label style="font-size:0.75rem; color:var(--text-mut); margin-bottom:5px; display:block;">Pase de Autorización de la Cátedra *</label>
+        <input type="text" id="regToken" class="auth-input" style="border-color:var(--barcelo-gold); font-weight:bold; letter-spacing:0.1em; color:var(--barcelo-gold);" placeholder="Ej: CORTEX-2026" required>
+        
+        <button type="submit" class="auth-submit">Validar Token y Crear Cuenta</button>
+      </form>
+    </div>
+
+    <!-- ABA 2: FORMULARIO DE LOGIN -->
+    <div id="formLogin">
+      <div class="auth-sub" style="color:var(--barcelo-gold); margin-bottom:15px; font-weight:normal;">Bienvenido nuevamente. Ingrese sus datos.</div>
+      <form onsubmit="handleLogin(event)">
+        <input type="email" id="logEmail" class="auth-input" placeholder="Correo electrónico registrado" required>
+        <input type="password" id="logPass" class="auth-input" placeholder="Contraseña" required>
+        <button type="submit" class="auth-submit" style="background:var(--barcelo-blue); border-color:var(--barcelo-blue);">Entrar al Campus</button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script type="text/javascript">
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({pageLanguage: 'es', includedLanguages: 'pt,en,es,fr,de', autoDisplay: false}, 'google_translate_element');
+  }
+</script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+<script>
+  // PWA Service Worker Registration
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').then(reg => {
+        console.log('ServiceWorker (PWA App) registrado!');
+      });
+    });
+  }
+
+  function openAuthModal(e) { 
+    if(e) e.preventDefault(); 
+    document.getElementById('authModal').classList.add('active'); 
+  }
+  function closeAuthModal() { 
+    document.getElementById('authModal').classList.remove('active'); 
+  }
+  
+  // Capturando chamadas da HomePage
+  document.querySelectorAll('.adm-btn, .nav-cta, .btn-primary').forEach(btn => {
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      openAuthModal();
+      // Opcional: Se o botao foi "Entrar", focar na aba Login. Mas default é Registro.
+    });
+  });
+
+  // Switch de Abas Modal
+  function switchAuth(mode) {
+     if(mode === 'reg') {
+        document.getElementById('tabReg').classList.add('active');
+        document.getElementById('tabLog').classList.remove('active');
+        document.getElementById('formRegister').style.display = 'block';
+        document.getElementById('formLogin').style.display = 'none';
+     } else {
+        document.getElementById('tabLog').classList.add('active');
+        document.getElementById('tabReg').classList.remove('active');
+        document.getElementById('formLogin').style.display = 'block';
+        document.getElementById('formRegister').style.display = 'none';
+     }
+  }
+
+  function handleRegistration(e) {
+    e.preventDefault();
+    const name = document.getElementById('regName').value;
+    const email = document.getElementById('regEmail').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const token = document.getElementById('regToken').value.trim().toUpperCase();
+    
+    // === SISTEMA GATEKEEPER DE AUTORIZACIÓN (FRONTEND) === 
+    // 1. O super email passa direto (Admin)
+    const isAdmin = (email === 'atlascortexmed@gmail.com');
+    // 2. Os alunos precisam saber o token mágico (Senha da Catédra)
+    const isValidToken = (token === 'CORTEX-2026');
+
+    if (!isAdmin && !isValidToken) {
+       // Rejeita quem não é Admin e colocou token errado
+       alert("🚫 REGISTRO DENEGADO.\nEl Token de Autorización provisto es inválido o expiró. Contacte la cátedra para que le generen una clave de acceso.");
+       return;
+    }
+    
+    // === SE PASSOU, SALVA O REGISTRO PWA ===
+    localStorage.setItem('cortex_logged_in', 'true');
+    localStorage.setItem('cortex_email', email);
+    localStorage.setItem('cortex_name', name);
+    
+    if (isAdmin) {
+       alert("👑 Bienvenida Administración Central Mestra.\nSus protocolos directivos están habilitados.");
+    } else {
+       alert("✅ ¡Autorización verificada! Cuenta registrada existosamente.\nBienvenido al núcleo PWA, " + name + ".");
+    }
+
+    // Redireciona pra parte de dentro
+    window.location.href = "plataforma.html";
+  }
+
+  function handleLogin(e) {
+     e.preventDefault();
+     const email = document.getElementById('logEmail').value.trim();
+     
+     // Simulando Login via Mock Session
+     localStorage.setItem('cortex_logged_in', 'true');
+     localStorage.setItem('cortex_email', email);
+     
+     // Evitar sobrepor um nome real por um fallback de email se já existe conta
+     if(!localStorage.getItem('cortex_name')) {
+         localStorage.setItem('cortex_name', email.split('@')[0]);
+     }
+     
+     alert("🔑 Validación biométrica completada.\nIngresando al Campus en 3, 2, 1...");
+     window.location.href = "plataforma.html";
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus de Estudio - Atlas Cortex</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --barcelo-bordeaux: #8A1538;
+  --barcelo-blue: #012A5E;
+  --barcelo-gold: #C2A460;
+  --bg-main: #060910;
+  --bg-surf: #0c121e;
+  --text-main: #f8fafc;
+  --text-mut: #cbd5e1;
+  --bdr: rgba(255, 255, 255, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { font-family: 'Inter', sans-serif; background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+/* SIDEBAR */
+.sidebar { width: 280px; background: var(--bg-surf); border-right: 1px solid var(--bdr); display: flex; flex-direction: column; }
+.brand { padding: 20px; border-bottom: 1px solid var(--bdr); display: flex; align-items: center; gap: 15px; }
+.brand-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--barcelo-blue), var(--barcelo-bordeaux)); border: 1px solid var(--barcelo-gold); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.2rem; }
+.brand-text { font-family: 'Playfair Display', serif; font-size: 1.2rem; line-height: 1.1; }
+.brand-sub { font-family: 'Inter', sans-serif; font-size: 0.6rem; color: var(--barcelo-gold); text-transform: uppercase; letter-spacing: 0.1em; }
+
+.menu { flex: 1; overflow-y: auto; padding: 20px 0; }
+.menu-group { margin-bottom: 20px; }
+.menu-title { font-size: 0.7rem; color: var(--text-mut); text-transform: uppercase; letter-spacing: 0.1em; padding: 0 20px; margin-bottom: 10px; }
+.menu-item { display: flex; align-items: center; padding: 12px 20px; color: var(--text-main); text-decoration: none; font-size: 0.9rem; border-left: 3px solid transparent; transition: all 0.2s; cursor: pointer; }
+.menu-item:hover { background: rgba(255,255,255,0.05); }
+.menu-item.active { background: rgba(138, 21, 56, 0.15); border-left-color: var(--barcelo-bordeaux); color: var(--barcelo-gold); }
+.menu-item .icon { margin-right: 15px; font-size: 1.1rem; }
+
+.user-profile { padding: 20px; border-top: 1px solid var(--bdr); display: flex; align-items: center; gap: 15px; background: rgba(1, 42, 94, 0.2); }
+.avatar { width: 40px; height: 40px; background: var(--barcelo-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--barcelo-blue); font-weight: bold; }
+.user-info .name { font-size: 0.9rem; font-weight: 600; }
+.user-info .role { font-size: 0.75rem; color: var(--barcelo-gold); }
+.logout-btn { background: none; border: none; color: var(--text-mut); font-size: 0.8rem; cursor: pointer; text-decoration: underline; margin-top: 4px; }
+
+/* MAIN CONTENT */
+.main-content { flex: 1; display: flex; flex-direction: column; background: var(--bg-main); overflow-y: auto; }
+.top-header { height: 70px; border-bottom: 1px solid var(--bdr); display: flex; align-items: center; padding: 0 40px; background: rgba(6, 9, 16, 0.9); position: sticky; top: 0; z-index: 10; justify-content: space-between; }
+.breadcrumb { font-size: 0.85rem; color: var(--text-mut); }
+.breadcrumb span { color: var(--barcelo-gold); }
+
+.view-container { padding: 40px; max-width: 1200px; margin: 0 auto; width: 100%; display: none; }
+.view-container.active { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ============================
+   VIEW: CURSO (VIDEO)
+   ============================ */
+.course-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; margin-bottom: 10px; }
+.video-wrapper { width: 100%; aspect-ratio: 16/9; background: #000; border: 1px solid var(--bdr); border-radius: 8px; margin-bottom: 30px; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow: hidden; }
+.video-wrapper::before { content: '▶'; font-size: 4rem; color: rgba(255,255,255,0.8); position: absolute; cursor: pointer; z-index: 2; transition: transform 0.2s; }
+.video-wrapper:hover::before { transform: scale(1.1); color: var(--barcelo-gold); }
+.video-overlay-text { position: absolute; bottom: 20px; left: 20px; font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.8); z-index: 1; }
+
+.tabs { display: flex; border-bottom: 1px solid var(--bdr); margin-bottom: 25px; gap: 10px; }
+.tab { padding: 10px 20px; cursor: pointer; color: var(--text-mut); font-size: 0.95rem; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; }
+.tab:hover { color: #fff; }
+.tab.active { color: var(--barcelo-gold); border-bottom-color: var(--barcelo-gold); }
+
+.material-list { display: flex; flex-direction: column; gap: 15px; }
+.material-card { display: flex; align-items: center; background: var(--bg-surf); border: 1px solid var(--bdr); padding: 15px 20px; border-radius: 6px; justify-content: space-between; }
+.material-info { display: flex; align-items: center; gap: 15px; }
+.pdf-icon { font-size: 1.8rem; color: var(--barcelo-bordeaux); }
+.mat-title { font-weight: 500; font-size: 0.95rem; }
+.mat-details { font-size: 0.75rem; color: var(--text-mut); margin-top: 2px; }
+.btn-download { background: var(--barcelo-blue); color: #fff; border: 1px solid var(--bdr); padding: 8px 16px; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 600; transition: all 0.2s; cursor: pointer; }
+.btn-download:hover { background: var(--barcelo-gold); color: var(--bg-main); }
+
+/* ============================
+   VIEW: BIBLIOTECA VIRTUAL 
+   ============================ */
+.lib-header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--bdr); padding-bottom: 20px;}
+.lib-title h1 { font-family: 'Playfair Display', serif; font-size: 2.2rem; margin-bottom: 5px; color: var(--barcelo-gold); }
+.lib-title p { color: var(--text-mut); font-size: 0.95rem; }
+.lib-search { padding: 10px 15px; border-radius: 50px; background: rgba(0,0,0,0.3); border: 1px solid var(--bdr); color: #fff; width: 250px; outline: none; }
+
+.books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; }
+.book-card {
+  background: var(--bg-surf); border: 1px solid var(--bdr); border-radius: 8px; overflow: hidden;
+  transition: all 0.3s; position: relative; height: 100%; display: flex; flex-direction: column;
+}
+.book-card:hover { transform: translateY(-5px); border-color: var(--barcelo-gold); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+
+/* Book Cover Styling */
+.book-cover {
+  height: 240px; background: linear-gradient(135deg, var(--barcelo-blue), #020617);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px; text-align: center; position: relative; border-bottom: 2px solid var(--barcelo-bordeaux);
+}
+.book-cover.bordeaux { background: linear-gradient(135deg, var(--barcelo-bordeaux), #2d0510); border-bottom-color: var(--barcelo-gold); }
+.book-cover.gold { background: linear-gradient(135deg, #7c6126, #3b2c0f); border-bottom-color: var(--barcelo-blue); }
+
+.book-icon { font-size: 2rem; margin-bottom: 10px; opacity: 0.8; }
+.book-badge { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6); font-size: 0.65rem; padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+.book-edition { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.7); margin-bottom: 5px; }
+.book-spine-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 600; color: #fff; line-height: 1.2; }
+
+.book-info { padding: 15px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+.book-author { font-size: 0.75rem; color: var(--barcelo-gold); margin-bottom: 5px; font-weight: 600; }
+.book-desc { font-size: 0.8rem; color: var(--text-mut); line-height: 1.4; margin-bottom: 15px; }
+.btn-leer {
+  display: block; width: 100%; text-align: center; background: rgba(1, 42, 94, 0.5);
+  border: 1px solid var(--barcelo-blue); color: #fff; padding: 8px; border-radius: 4px;
+  font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.2s; cursor: pointer;
+}
+.btn-leer:hover { background: var(--barcelo-bordeaux); border-color: var(--barcelo-bordeaux); }
+
+/* ============================
+   VIEW: AI CORTEX ENGINE 
+   ============================ */
+.ai-fab { position: fixed; bottom: 30px; right: 30px; background: linear-gradient(135deg, var(--barcelo-blue), var(--barcelo-bordeaux)); color: #fff; padding: 15px 25px; border-radius: 50px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 600; font-family: 'Playfair Display', serif; border: 1px solid var(--barcelo-gold); box-shadow: 0 5px 25px rgba(0,0,0,0.6); z-index: 100; transition: transform 0.2s; }
+.ai-fab:hover { transform: translateY(-5px) scale(1.05); }
+.ai-fab-icon { font-size: 1.5rem; animation: pulseGlow 2s infinite; }
+@keyframes pulseGlow { 0% { filter: drop-shadow(0 0 5px var(--barcelo-gold)); } 50% { filter: drop-shadow(0 0 20px var(--barcelo-gold)); } 100% { filter: drop-shadow(0 0 5px var(--barcelo-gold)); } }
+
+.ai-panel { position: fixed; bottom: 90px; right: 30px; width: 400px; height: 600px; background: rgba(6, 9, 16, 0.95); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(194,164,96,0.4); border-radius: 12px; display: flex; flex-direction: column; z-index: 99; transform: translateY(20px); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 15px 40px rgba(0,0,0,0.8); overflow: hidden; }
+.ai-panel.active { transform: translateY(0); opacity: 1; pointer-events: all; }
+.ai-header { padding: 15px 20px; background: linear-gradient(90deg, var(--barcelo-blue), rgba(138,21,56,0.8)); border-bottom: 2px solid var(--barcelo-gold); display: flex; justify-content: space-between; align-items: center; }
+.ai-header-title { color: #fff; font-weight: 600; font-family: 'Playfair Display', serif; display: flex; align-items: center; gap: 10px; }
+.ai-header-title span { font-family: 'Inter', sans-serif; font-size: 0.6rem; color: var(--barcelo-gold); text-transform: uppercase; background: rgba(0,0,0,0.3); padding: 3px 6px; border-radius: 4px; }
+.ai-close { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; transition: color 0.2s; }
+.ai-close:hover { color: var(--barcelo-gold); }
+
+.ai-chat { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+.ai-msg { display: flex; gap: 12px; max-width: 85%; }
+.ai-msg.bot { align-self: flex-start; }
+.ai-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.ai-avatar { width: 35px; height: 35px; min-width: 35px; background: rgba(194,164,96,0.2); border: 1px solid var(--barcelo-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; color: var(--barcelo-gold); font-size: 0.9rem; }
+.ai-msg.user .ai-avatar { background: rgba(1,42,94,0.3); border-color: var(--barcelo-blue); color: #fff; }
+.ai-bubble { background: rgba(255,255,255,0.05); padding: 12px 18px; border-radius: 0 12px 12px 12px; color: var(--text-main); font-size: 0.9rem; line-height: 1.5; border: 1px solid var(--bdr); }
+.ai-msg.user .ai-bubble { background: rgba(1,42,94,0.4); border-radius: 12px 0 12px 12px; border-color: var(--barcelo-blue); }
+
+.ai-typing { display: flex; gap: 4px; padding: 5px 0; }
+.ai-typing span { width: 6px; height: 6px; background: var(--barcelo-gold); border-radius: 50%; opacity: 0; animation: aiBlink 1.5s infinite; }
+.ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+.ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes aiBlink { 0% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } 100% { opacity: 0.3; transform: translateY(0); } }
+
+.ai-input-area { padding: 15px; background: rgba(0,0,0,0.5); border-top: 1px solid var(--bdr); display: flex; gap: 10px; }
+.ai-input-area input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--bdr); color: #fff; padding: 10px 15px; border-radius: 20px; outline: none; transition: border-color 0.2s; font-family: 'Inter', sans-serif; }
+.ai-input-area input:focus { border-color: var(--barcelo-gold); }
+.ai-input-area button { background: var(--barcelo-bordeaux); border: none; color: #fff; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: background 0.2s; }
+.ai-input-area button:hover { background: var(--barcelo-gold); color: #000; }
+/* AUDIO WAVES PODCAST */
+.audio-waves { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100px; }
+.audio-waves span { display: block; width: 8px; background: var(--barcelo-gold); border-radius: 4px; animation: waveAI 1.2s ease-in-out infinite; box-shadow: 0 0 15px var(--barcelo-gold); }
+.audio-waves span:nth-child(1) { height: 20px; animation-delay: 0.1s; }
+.audio-waves span:nth-child(2) { height: 50px; animation-delay: 0.3s; background: var(--barcelo-bordeaux); box-shadow: 0 0 15px var(--barcelo-bordeaux); }
+.audio-waves span:nth-child(3) { height: 90px; animation-delay: 0.5s; background: var(--barcelo-blue); box-shadow: 0 0 15px var(--barcelo-blue); }
+.audio-waves span:nth-child(4) { height: 120px; animation-delay: 0.7s; }
+.audio-waves span:nth-child(5) { height: 90px; animation-delay: 0.9s; background: var(--barcelo-bordeaux); box-shadow: 0 0 15px var(--barcelo-bordeaux); }
+.audio-waves span:nth-child(6) { height: 50px; animation-delay: 1.1s; background: var(--barcelo-blue); box-shadow: 0 0 15px var(--barcelo-blue); }
+.audio-waves span:nth-child(7) { height: 20px; animation-delay: 1.3s; }
+@keyframes waveAI { 0%, 100% { transform: scaleY(0.2); opacity: 0.6; } 50% { transform: scaleY(1); opacity: 1; } }
+
+/* MODULE EXTRAS */
+#google_translate_element { transform: scale(0.9); transform-origin: left center; }
+.goog-te-combo { background: rgba(0,0,0,0.5); color: #fff; border: 1px solid var(--barcelo-gold); border-radius: 4px; padding: 2px 5px; font-size: 0.75rem; outline: none; }
+.goog-te-gadget { color: transparent !important; }
+.goog-logo-link { display:none !important; }
+
+.ai-switch { display: flex; background: rgba(0,0,0,0.4); border: 1px solid var(--bdr); border-radius: 20px; overflow: hidden; margin-bottom: 5px; }
+.ai-mode { flex: 1; padding: 5px; text-align: center; font-size: 0.7rem; color: var(--text-mut); cursor: pointer; transition: all 0.2s; font-weight: bold; }
+.ai-mode.active-strict { background: var(--barcelo-bordeaux); color: #fff; }
+.ai-mode.active-unfiltered { background: var(--barcelo-blue); color: var(--barcelo-gold); box-shadow: inset 0 0 10px rgba(1,42,94,0.8); }
+
+/* MOBILE RESPONSIVE PWA */
+.hamburger { font-size: 1.8rem; cursor: pointer; color: #fff; background: transparent; border: none; padding: 5px; z-index: 1001; }
+.mobile-header { display: none; background: rgba(6, 9, 16, 0.98); padding: 15px 20px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--barcelo-gold); position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.8); }
+.mobile-brand { display: flex; align-items: center; gap: 10px; font-family: 'Playfair Display', serif; font-size: 1.1rem; color: #fff; }
+@media (max-width: 900px) {
+  body { flex-direction: column; }
+  .mobile-header { display: flex; }
+  .sidebar { position: fixed; left: -100%; top: 0; bottom: 0; width: 280px; z-index: 1000; transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 10px 0 30px rgba(0,0,0,0.8); background: var(--bg-surf); }
+  .sidebar.open { left: 0; }
+  .main-content { padding-top: 0; }
+  .top-header { display: none; }
+  #view-podcast > div { flex-direction: column; height: auto !important; }
+  .video-wrapper { height: 220px; }
+  .ai-panel { bottom: 0; right: 0; width: 100%; height: 85vh; transform: translateY(100%); border-radius: 15px 15px 0 0; }
+  .ai-fab { bottom: 20px; right: 20px; }
+  .tabs { flex-wrap: wrap; margin-bottom: 15px; }
+  .tab { flex: 1; text-align: center; font-size: 0.8rem; padding: 10px 5px; }
+  .view-container { padding: 20px; }
+}
+
+/* COURSE INNER TABS */
+.tab-pane { display: none; }
+.tab-pane.active { display: block; animation: fadeIn 0.3s ease; }
+
+/* QUIZ ERA 1 */
+.quiz-container { background: rgba(0,0,0,0.3); border: 1px solid var(--barcelo-gold); padding: 20px; border-radius: 8px; margin-top: 15px; }
+.quiz-q { font-weight: 600; font-size: 0.95rem; margin-bottom: 20px; color: #fff; line-height: 1.5; }
+.quiz-opt { padding: 12px 15px; border: 1px solid var(--bdr); border-radius: 6px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; background: rgba(255,255,255,0.03); font-size: 0.85rem; }
+.quiz-opt:hover { border-color: var(--barcelo-gold); background: rgba(194, 164, 96, 0.1); transform: translateX(5px); }
+.quiz-opt.correct { background: rgba(0, 200, 83, 0.2); border-color: #00e676; pointer-events: none; }
+.quiz-opt.wrong { background: rgba(213, 0, 0, 0.2); border-color: #ff1744; pointer-events: none; }
+.quiz-feedback { margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.6); border-left: 3px solid var(--barcelo-blue); font-size: 0.85rem; color: var(--text-mut); display: none; border-radius: 0 4px 4px 0; }
+
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU HEADER -->
+<div class="mobile-header">
+  <div class="mobile-brand">
+    <div class="brand-icon" style="width:30px; height:30px; font-size:1rem;">C</div> Atlas Cortex
+  </div>
+  <button class="hamburger" onclick="toggleMobileMenu()">☰</button>
+</div>
+
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">C</div>
+    <div>
+      <div class="brand-text">Fundación Cortex</div>
+      <div class="brand-sub">Campus Virtual (PWA)</div>
+    </div>
+  </div>
+  
+  <div class="menu">
+    <div class="menu-group">
+      <div class="menu-title">Académico</div>
+      <div class="menu-item active" onclick="switchView('view-curso', this)"><span class="icon">📚</span> Cursos Matriculados</div>
+      <div class="menu-item"><span class="icon">✅</span> Exámenes ERA Anteriores</div>
+      <div class="menu-item"><span class="icon">📊</span> Progreso y Notas</div>
+    </div>
+    
+    <div class="menu-group">
+      <div class="menu-title">Repositorio Médico</div>
+      <!-- NÓS ADICIONAMOS A CHAMADA DO PODCAST AQUI -->
+      <div class="menu-item" onclick="switchView('view-podcast', this)"><span class="icon">🎧</span> Videocast Pulmón 2026</div>
+      <div class="menu-item" onclick="switchView('view-biblioteca', this)"><span class="icon">🏛️</span> Biblioteca Virtual Cortex</div>
+      <div class="menu-item"><span class="icon">📖</span> Apuntes y Resúmenes PDF</div>
+      <div class="menu-item"><span class="icon">🩺</span> Casos Clínicos Interactivos</div>
+    </div>
+  </div>
+  
+  <div id="google_translate_element" style="padding: 0 20px 10px 20px; border-bottom: 1px solid var(--bdr);"></div>  
+
+  <div class="user-profile">
+    <div class="avatar" id="user-avatar">?</div>
+    <div class="user-info">
+      <div class="name" id="user-name">Cargando...</div>
+      <div class="role">Alumno Barceló</div>
+      <button class="logout-btn" id="btn-logout">Cerrar Sesión</button>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  
+  <!-- ===============================
+       VISTA 1: AULA GRAVADA (CURSO)
+       =============================== -->
+  <div id="view-curso" class="view-container active">
+    <div class="top-header" style="margin: -40px -40px 40px; border-radius: 0;">
+      <div class="breadcrumb">Campus Virtual > Cursos > <span>Neumonología (Módulo 2)</span></div>
+    </div>
+
+    <h1 class="course-title">Asma Bronquial: Fisiopatología y Terapéutica GINA 2026</h1>
+    <p style="color: var(--text-mut); margin-bottom: 25px;">Orientado a la retención de algoritmos para exámenes de residencia médica. Clase en alta definición con casos clínicos.</p>
+
+    <!-- Player de Video -->
+    <div class="video-wrapper">
+      <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=1200&h=675" style="width:100%; height:100%; object-fit:cover; opacity: 0.3;" alt="Medical Class">
+      <div class="video-overlay-text">Clase 02. Diagnóstico Espirométrico</div>
+    </div>
+
+    <!-- ABAS INTERNAS DE CURRICULO FUNCIONAIS -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchCourseTab('tab-material', this)">Material de Apoyo (PDF)</div>
+      <div class="tab" onclick="switchCourseTab('tab-eval', this)">Simulador ERA 1</div>
+      <div class="tab" onclick="switchCourseTab('tab-foro', this)">Foro Académico</div>
+    </div>
+
+    <!-- ABA 1: MATERIAL -->
+    <div id="tab-material" class="tab-pane active">
+      <div class="material-list">
+        <div class="material-card">
+          <div class="material-info">
+            <div class="pdf-icon">📄</div>
+            <div>
+              <div class="mat-title">Resumen Atlas Cortex - Neumonología Integral</div>
+              <div class="mat-details">PDF estructurado • 45 MB • Contiene Flowcharts</div>
+            </div>
+          </div>
+          <button class="btn-download">Descargar PDF</button>
+        </div>
+        <div class="material-card">
+          <div class="material-info">
+            <div class="pdf-icon">📚</div>
+            <div>
+              <div class="mat-title">Farreras Rozman - Capítulo 35 (Asma Bronquial)</div>
+              <div class="mat-details">Material Bibliográfico Oficial • 12 MB</div>
+            </div>
+          </div>
+          <button class="btn-download" style="background:#012A5E;">Abrir Lector Web</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 2: SIMULADOR DE PROVA ERA 1 -->
+    <div id="tab-eval" class="tab-pane">
+       <div class="quiz-container">
+          <div style="font-size:0.75rem; color:var(--barcelo-gold); font-weight:bold; letter-spacing:0.1em; margin-bottom:15px; border-bottom:1px solid var(--bdr); padding-bottom:5px;">EVALUACIÓN RÍGIDA MÚLTIPLE CHOICE</div>
+          <div class="quiz-q">Paciente varón de 65 años, fumador pesado (Índice Tabáquico >40), consulta por disnea grado III. A la inspección estática presenta aumento del diámetro anteroposterior (tórax en tonel). Al evaluar metódicamente la percusión y auscultación, ¿cuál de los siguientes hallazgos semiológicos es el más patognomónico y previsible de acuerdo al Farreras-Rozman?</div>
+          
+          <div class="quiz-opt" onclick="evalQuiz(this, false, 'El frémito vocal suele estar netamente disminuido (o abolido) en el enfisema a causa de la hiperinsuflación y atrapamiento aéreo. Solo está aumentado en síndromes de condensación (neumonía).')">A) Aumento localizado del frémito vocal percutible en bases pulmonares.</div>
+          
+          <div class="quiz-opt" onclick="evalQuiz(this, true, '¡Correcto! El tórax en tonel es la manifestación morfológica del atrapamiento aéreo crónico (Enfisema / EPOC grave). Fisiopatológicamente, el exceso de aire provoca una percusión timpánica o hipersonora. Al auscultar, la trama alveolar destruida rinde disminución generalizada del murmullo vesicular, acompañándose de un signo angular obstructivo: la espiración prolongada.')">B) Hipersonoridad a la percusión con disminución difusa del murmullo vesicular.</div>
+          
+          <div class="quiz-opt" onclick="evalQuiz(this, false, 'La matidez hídrica caracterizada por la curva de Damoiseau-Ellis es un signo patognomónico estricto de los Derrames Pleurales de volumen medio, y no una manifestación del EPOC.')">C) Matidez hídrica desplazable, perfilando una curva ascendente de Damoiseau.</div>
+          
+          <div class="quiz-opt" onclick="evalQuiz(this, false, 'La espiración prolongada es un concepto atinado para obstrucción; sin embargo, el soplo tubárico denota invariablemente una consolidación con bronquio permeable, absolutamente incompatible clínicamente con el atrapamiento aéreo.')">D) Espiración fuertemente prolongada acompañada de soplo tubárico intenso.</div>
+          
+          <div class="quiz-opt" onclick="evalQuiz(this, false, 'Los crepitantes difusos tipo Velcro tele-espiratorios bilaterales constituyen el signo acústico clásico e inconfundible de las enfermedades intersticiales o Fibrosis Pulmonar, cuya inspección torácica no engendra jamás un tórax en tonel.')">E) Crepitantes crujientes tipo velcro telespiratorios en ambas bases pulmonares.</div>
+          
+          <div class="quiz-feedback" id="quiz-feedback-box"></div>
+       </div>
+    </div>
+
+    <!-- ABA 3: FÓRUM -->
+    <div id="tab-foro" class="tab-pane">
+       <div style="padding: 20px; background: rgba(0,0,0,0.2); border: 1px solid var(--bdr); border-radius: 8px;">
+          <h3 style="color:#fff; margin-bottom:5px; font-family:'Playfair Display',serif;">Discusiones Activas</h3>
+          <p style="font-size:0.85rem; color:var(--text-mut); margin-bottom:15px;">Módulo: Neumonología. Las dudas son respondidas en las tutorías y monitoradas por Cortex M-1.</p>
+          <textarea placeholder="Formula tu pregunta acá. La IA la pre-procesará antes de la cátedra..." style="width:100%; height:100px; background:rgba(255,255,255,0.05); border:1px solid var(--bdr); color:#fff; border-radius:6px; padding:15px; font-family:Inter; resize:none; outline:none; margin-bottom:10px;"></textarea>
+          <button class="btn-leer" onclick="alert('Consulta registrada y enviada a los servidores de tutoría Barceló.');" style="width:auto; padding:8px 20px;">Subir Consulta</button>
+       </div>
+    </div>
+
+  </div>
+
+
+  <!-- ===============================
+       VISTA 2: BIBLIOTECA VIRTUAL (BOOKSMEDICOS)
+       =============================== -->
+  <div id="view-biblioteca" class="view-container">
+    <div class="top-header" style="margin: -40px -40px 40px; border-radius: 0;">
+      <div class="breadcrumb">Campus Virtual > <span>Biblioteca Virtual (Acervo Literario)</span></div>
+    </div>
+
+    <div class="lib-header">
+      <div class="lib-title">
+        <h1>Biblioteca Virtual Universitaria</h1>
+        <p>Acervo Oficial Cortex vinculado a BooksMédicos. Consulta literaria de 1° a 7° Año.</p>
+      </div>
+      <input type="text" class="lib-search" placeholder="Buscar libro, autor o especialidad...">
+    </div>
+
+    <div class="books-grid">
+      <!-- Libro 1 -->
+      <div class="book-card">
+        <div class="book-cover bordeaux">
+          <div class="book-badge">PDF / EPUB</div>
+          <div class="book-icon">📖</div>
+          <div class="book-edition">21a Edición Oficial</div>
+          <div class="book-spine-title">Harrison<br>Principios de Medicina Interna</div>
+        </div>
+        <div class="book-info">
+          <div>
+            <div class="book-author">Loscalzo, Fauci, Kasper, Hauser</div>
+            <div class="book-desc">La Biblia de la medicina interna. Diagnóstico y manejo de patologías a nivel multi-sistémico.</div>
+          </div>
+          <button class="btn-leer">Abrir en Lector Web</button>
+        </div>
+      </div>
+
+      <!-- Libro 2 -->
+      <div class="book-card">
+        <div class="book-cover">
+          <div class="book-badge">PDF</div>
+          <div class="book-icon">📚</div>
+          <div class="book-edition">19a Edición Actualizada</div>
+          <div class="book-spine-title">Farreras - Rozman<br>Medicina Interna</div>
+        </div>
+        <div class="book-info">
+          <div>
+            <div class="book-author">C. Rozman, F. Cardellach</div>
+            <div class="book-desc">El libro cabecera del Instituto. Estructura anatomo-clínica fundamental para ERA.</div>
+          </div>
+          <button class="btn-leer">Abrir en Lector Web</button>
+        </div>
+      </div>
+
+      <!-- Libro 3 -->
+      <div class="book-card">
+        <div class="book-cover gold">
+          <div class="book-badge">HD PDF</div>
+          <div class="book-icon">🦴</div>
+          <div class="book-edition">7ma Edición</div>
+          <div class="book-spine-title">Netter<br>Atlas de Anatomía Humana</div>
+        </div>
+        <div class="book-info">
+          <div>
+            <div class="book-author">Frank H. Netter</div>
+            <div class="book-desc">Ilustraciones hiperrealistas del cuerpo humano, base indispensable para Ciencias Básicas I.</div>
+          </div>
+          <button class="btn-leer">Abrir en Lector Web</button>
+        </div>
+      </div>
+
+      <!-- Libro 4 -->
+      <div class="book-card">
+        <div class="book-cover bordeaux">
+          <div class="book-badge">EPUB</div>
+          <div class="book-icon">🔬</div>
+          <div class="book-edition">10ma Edición</div>
+          <div class="book-spine-title">Robbins y Cotran<br>Patología Estructural y Funcional</div>
+        </div>
+        <div class="book-info">
+          <div>
+            <div class="book-author">Kumar, Abbas, Aster</div>
+            <div class="book-desc">Conocimiento profundo sobre el desarrollo celular anormal y bases de la enfermedad.</div>
+          </div>
+          <button class="btn-leer">Abrir en Lector Web</button>
+        </div>
+      </div>
+
+      <!-- Libro 5 -->
+      <div class="book-card">
+        <div class="book-cover">
+          <div class="book-badge">PDF / EPUB</div>
+          <div class="book-icon">📈</div>
+          <div class="book-edition">14a Edición</div>
+          <div class="book-spine-title">Guyton y Hall<br>Tratado de Fisiología Médica</div>
+        </div>
+        <div class="book-info">
+          <div>
+            <div class="book-author">John E. Hall</div>
+            <div class="book-desc">Comprensión clara de los mecanismos fisiológicos del cuerpo humano para el 2° Año.</div>
+          </div>
+          <button class="btn-leer">Abrir en Lector Web</button>
+        </div>
+      </div>
+
+      <!-- Libro 6 -->
+      <div class="book-card">
+        <div class="book-cover gold">
+          <div class="book-badge">PDF</div>
+          <div class="book-icon">💊</div>
+          <div class="book-edition">13a Edición</div>
+          <div class="book-spine-title">Goodman & Gilman<br>Farmacología Médica y Terapéutica</div>
+        </div>
+        <div class="book-info">
+          <div>
+            <div class="book-author">L.L. Brunton</div>
+            <div class="book-desc">Mecanismos de acción e interacciones farmacológicas de la A a la Z.</div>
+          </div>
+          <button class="btn-leer">Abrir en Lector Web</button>
+        </div>
+      </div>
+
+      <!-- Libro 7 -->
+      <div class="book-card">
+        <div class="book-cover bordeaux">
+          <div class="book-badge">EPUB</div>
+          <div class="book-icon">👶</div>
+          <div class="book-edition">21a Edición</div>
+          <div class="book-spine-title">Nelson<br>Tratado de Pediatría Integral</div>
+        </div>
+        <div class="book-info">
+          <div>
+            <div class="book-author">Kliegman, St. Geme</div>
+            <div class="book-desc">Diagnóstico y manejo clínico de la medicina infantil, desde neonatología hasta adolescencia.</div>
+          </div>
+          <button class="btn-leer">Abrir en Lector Web</button>
+        </div>
+      </div>
+
+      <!-- Libro 8 -->
+      <div class="book-card">
+        <div class="book-cover">
+          <div class="book-badge">PDF</div>
+          <div class="book-icon">🤰</div>
+          <div class="book-edition">25a Edición</div>
+          <div class="book-spine-title">Williams<br>Obstetricia y Ginecología</div>
+        </div>
+        <div class="book-info">
+          <div>
+            <div class="book-author">Cunningham, Leveno</div>
+            <div class="book-desc">Literatura obligatoria para las rotaciones del Internado de Ciclo Materno-Infantil.</div>
+          </div>
+          <button class="btn-leer">Abrir en Lector Web</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  
+  <!-- ===============================
+       VISTA 3: PODCAST IA (LIBRO PULMÓN 2026)
+       =============================== -->
+  <div id="view-podcast" class="view-container">
+    <div class="top-header" style="margin: -40px -40px 40px; border-radius: 0;">
+      <div class="breadcrumb">Campus Virtual > Módulos Inteligentes IA > <span>Libro Pulmón 2026</span></div>
+    </div>
+    
+    <div style="display: flex; gap: 30px; height: calc(100vh - 190px);">
+      
+      <!-- Lado Esquerdo: Player de Vídeo e Transcrição/Resumo -->
+      <div style="flex: 2; display: flex; flex-direction: column; overflow: hidden;">
+        <h1 class="course-title" style="font-size: 1.8rem; margin-bottom: 5px; color: var(--text-main);">Episodio 1: Semiología Respiratoria <span style="color:var(--barcelo-gold);">[ IA Model ]</span></h1>
+        <p style="color: var(--text-mut); font-size: 0.85rem; margin-bottom: 20px;">Rigurosidad basada en Farreras-Rozman. Modo Inmersivo Activado.</p>
+        
+        <!-- Simulador de Player de Vídeo IA -->
+        <div style="width:100%; min-height: 350px; background:linear-gradient(180deg, #020617, var(--bg-surf)); border: 1px solid var(--barcelo-gold); border-radius:12px; position: relative; display: flex; align-items:center; justify-content:center; box-shadow: 0 15px 40px rgba(0,0,0,0.8); overflow: hidden;">
+          
+          <!-- Aqui fica o script real/futuro para plugar um MP4 ou YouTube -->
+          <!-- <video id="videoIA" src="seu-arquivo-ia.mp4" controls style="position:absolute; width:100%; height:100%; object-fit: cover; z-index:5;"></video> -->
+          
+          <div style="position: absolute; inset:0; background: radial-gradient(circle at center, rgba(138,21,56,0.2) 0%, transparent 60%); z-index:1;"></div>
+          
+          <div class="audio-waves" style="z-index: 2;">
+             <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          
+          <div style="position: absolute; bottom: 20px; left: 20px; z-index:3;">
+             <button style="background: var(--barcelo-gold); color: var(--barcelo-blue); border: none; width: 60px; height: 60px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; display: flex; align-items:center; justify-content:center; box-shadow: 0 0 25px rgba(194,164,96,0.5);">▶</button>
+          </div>
+          <div style="position: absolute; top:20px; right:20px; background: rgba(1, 42, 94, 0.8); padding: 5px 12px; border-radius:20px; border: 1px solid var(--barcelo-blue); color:#fff; font-size:0.7rem; letter-spacing:0.1em; z-index:3;">TRANSMISIÓN NEURAL</div>
+        </div>
+        
+        <!-- Painel de Controles da Transcrição -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; padding: 15px; background: var(--bg-surf); border: 1px solid var(--bdr); border-radius: 8px;">
+           <div style="font-size: 0.95rem; color: var(--barcelo-gold); font-weight:600; display:flex; align-items:center; gap:10px;">
+             <span style="font-size:1.2rem;">⏱</span> Transcripción Interactiva Oficial
+           </div>
+           <button class="btn-download" style="margin:0;">Descargar Script PDF</button>
+        </div>
+        
+        <!-- O Resumo Dinâmico (Conteúdo Acadêmico Rígido) -->
+        <div style="margin-top: 15px; padding: 25px; background: rgba(0,0,0,0.4); border: 1px solid var(--bdr); border-radius: 8px; flex: 1; overflow-y: auto; line-height: 1.8; font-size: 0.95rem; color: #e2e8f0; font-family:'Inter', sans-serif;">
+          <strong style="color:var(--text-main); font-size:1.1rem; display:block; margin-bottom:5px;">
+            <span style="color:var(--barcelo-gold);">[00:00]</span> INTRODUCCIÓN A LA INSPECCIÓN TORÁCICA
+          </strong>
+          Bienvenidos al módulo IA del Libro Pulmón 2026. Basados en los pilares del tratado Farreras-Rozman, dogmáticamente la semiología pulmonar comienza con la inspección del tórax desnudo en el paciente sentado. Anatómicamente, debemos distinguir entre la <i>inspección estática</i> (morfología) y la <i>inspección dinámica</i> (patrones de ventilación).
+          <br><br>
+          <strong style="color:var(--text-main); display:block; margin-bottom:5px;">
+             <span style="color:var(--barcelo-gold);">[02:15]</span> INSPECCIÓN ESTÁTICA Y DEFORMIDADES
+          </strong>
+          Observe la configuración clásica. Las alteraciones bilaterales nos informan procesos crónicos: un <b>tórax en tonel</b> (aumento del diámetro anteroposterior) sugiere enfisema pulmonar severo, mientras que el tórax paralítico denota consunción (tisis/TBC crónica). A nivel unilateral, los abovedamientos reflejan síndromes de ocupación pleural (derrames masivos, neumotórax a tensión), y las retracciones (o hundimientos) son sinónimo fiel de atelectasias extensas o fibrotórax. Nunca subestime la piel craneocaudal: la presencia de <i>cianosis central</i> (lengua, mucosa oral) indica inexorablemente hipoxemia arterial severa (más de 5g/dL de hemoglobina reducida o PaO2 <50 mmHg).
+          <br><br>
+          <strong style="color:var(--barcelo-bordeaux); display:block; margin-bottom:5px;">
+             <span style="color:var(--barcelo-gold);">[04:40]</span> INSPECCIÓN DINÁMICA: SIGNOS DE FALLA INMINENTE
+          </strong>
+          Evaluamos la frecuencia respiratoria (taquipnea >20 rpm) y el tipo respiratorio (costal superior femenino, costoabdominal masculino). En los exámenes ERA 1, buscarán signos de gravedad de claudicación inminente: el uso de musculatura accesoria manifestado como <b>tiraje</b> (supraesternal, supraclavicular, intercostal). El tiraje no es más que la presión intrapleural haciéndose patológicamente más negativa durante intentos desesperados de vencer una obstrucción de al vía aérea superior (estridor laríngeo) o crisis asmática. Por último, preste atención a los tiempos ventilatorios: la <i>espiración prolongada</i> es la firma fisiopatológica de los síndromes obstructivos periféricos (EPOC, ASMA).
+        </div>
+      </div>
+      
+      <!-- Lado Direito: Playlist Capítulos Pulmón -->
+      <div style="flex: 1; background: var(--bg-surf); border: 1px solid var(--bdr); border-radius: 12px; display:flex; flex-direction: column; overflow: hidden; min-width: 300px;">
+        <div style="padding: 20px; border-bottom: 1px solid var(--bdr); background:rgba(0,0,0,0.5);">
+          <h3 style="font-family:'Playfair Display'; color:#fff; font-size:1.3rem;">Videocasts del Libro</h3>
+          <p style="color:var(--barcelo-gold); font-size:0.75rem;">Capítulos generados sincrónicamente</p>
+        </div>
+        <div style="flex:1; overflow-y:auto; padding: 15px;">
+          <!-- Episodio 1: Ativo -->
+          <div style="padding: 15px; border-radius:8px; background: rgba(138,21,56,0.15); border: 1px solid var(--barcelo-bordeaux); margin-bottom: 15px; cursor: pointer; position: relative;">
+            <div style="position:absolute; right:15px; top:15px; color:var(--barcelo-gold); animation: pulseGlow 1.5s infinite;">▶︎</div>
+            <div style="color:var(--barcelo-gold); font-size:0.75rem; font-weight:700; margin-bottom:8px;">CAPÍTULO 1 • EN CURSO</div>
+            <div style="color:#fff; font-weight:600; font-size:0.95rem; margin-bottom:8px; line-height:1.3;">Inspección Estática y Dinámica</div>
+            <div style="color:var(--text-mut); font-size:0.8rem;">Semiología Respiratoria • 12:40</div>
+          </div>
+          
+          <!-- Episodio 2 -->
+          <div style="padding: 15px; border-radius:8px; border: 1px solid var(--bdr); margin-bottom: 15px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+            <div style="color:var(--text-mut); font-size:0.75rem; font-weight:700; margin-bottom:8px;">CAPÍTULO 2</div>
+            <div style="color:#e2e8f0; font-weight:600; font-size:0.95rem; margin-bottom:8px; line-height:1.3;">Palpación y Percusión (Síndromes)</div>
+            <div style="color:var(--text-mut); font-size:0.8rem;">Excursión de Bases y Sonoridad</div>
+          </div>
+          
+          <!-- Episodio 3 -->
+          <div style="padding: 15px; border-radius:8px; border: 1px solid var(--bdr); margin-bottom: 15px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+            <div style="color:var(--text-mut); font-size:0.75rem; font-weight:700; margin-bottom:8px;">CAPÍTULO 3 </div>
+            <div style="color:#e2e8f0; font-weight:600; font-size:0.95rem; margin-bottom:8px; line-height:1.3;">La Práctica de Auscultación</div>
+            <div style="color:var(--text-mut); font-size:0.8rem;">Ruidos agregados, frotes y soplos</div>
+          </div>
+          
+          <!-- Episodio 4 -->
+          <div style="padding: 15px; opacity:0.6; border-radius:8px; border: 1px dashed var(--bdr); margin-bottom: 15px;">
+            <div style="color:var(--text-mut); font-size:0.75rem; font-weight:700; margin-bottom:8px;">CAPÍTULO 4 (PRÓXIMAMENTE)</div>
+            <div style="color:#e2e8f0; font-weight:600; font-size:0.95rem; margin-bottom:8px; line-height:1.3;">El Derrame Pleural</div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+</div>
+
+<!-- ===============================
+     AI WIDGET (CORTEX M-1 / X-OMEGA)
+     =============================== -->
+<div class="ai-fab" onclick="toggleAI()">
+  <span class="ai-fab-icon">🧠</span> Cortex IA
+</div>
+
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-header" style="flex-direction: column; align-items: stretch; padding-bottom: 5px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+      <div class="ai-header-title" id="aiTitle" style="gap:5px; align-items:center;">Cortex M-1 <span>(Rigor Clínico)</span>
+         <button onclick="configureApi()" style="background:transparent; border:none; color:var(--barcelo-gold); cursor:pointer; font-size:1.1rem; margin-left:10px;" title="Admin Cofre: Conectar Gemini Real">⚙️</button>
+      </div>
+      <button class="ai-close" onclick="toggleAI()">×</button>
+    </div>
+    <div class="ai-switch">
+      <div class="ai-mode active-strict" id="mode-strict" onclick="setAIMode('strict')">FARRERAS (ACADÉMICO)</div>
+      <div class="ai-mode" id="mode-unfiltered" onclick="setAIMode('unfiltered')">X-OMEGA (SIN FILTRO)</div>
+    </div>
+  </div>
+  <div class="ai-chat" id="aiChat">
+    <div class="ai-msg bot">
+      <div class="ai-avatar">C</div>
+      <div class="ai-bubble" id="aiWelcome">Bienvenido a la red. Soy Cortex AI, tu tutor entrenado sobre la base bibliográfica de Farreras-Rozman. Modo Académico Activado. ¿Qué duda discutimos hoy?</div>
+    </div>
+  </div>
+  <div class="ai-input-area">
+    <input type="text" id="aiInput" placeholder="Haz tu consulta médica..." onkeypress="if(event.key === 'Enter') sendAIMsg()">
+    <button onclick="sendAIMsg()">&#10148;</button>
+  </div>
+</div>
+
+<!-- Scripts (Simulação Firebase, Router, Downloads & AI) -->
+<script type="text/javascript">
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({pageLanguage: 'es', includedLanguages: 'pt,en,es,fr,de', autoDisplay: false}, 'google_translate_element');
+  }
+</script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+<script>
+  // Mobile Resposiveness Toggle
+  function toggleMobileMenu() {
+    const sidebar = document.querySelector('.sidebar');
+    const bStyle = sidebar.style.left;
+    if (sidebar.classList.contains('open')) {
+      sidebar.classList.remove('open');
+    } else {
+      sidebar.classList.add('open');
+    }
+  }
+
+  // COURSE TABS LOGIC
+  function switchCourseTab(tabId, el) {
+     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+     document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+     document.getElementById(tabId).classList.add('active');
+     if(el) el.classList.add('active');
+  }
+
+  // ERA 1 QUIZ LOGIC
+  function evalQuiz(element, isCorrect, explanation) {
+     const siblings = element.parentElement.querySelectorAll('.quiz-opt');
+     siblings.forEach(s => { 
+        s.style.pointerEvents = 'none'; 
+        s.style.opacity = '0.5'; 
+        s.classList.remove('correct', 'wrong');
+     });
+     
+     element.style.opacity = '1';
+     const fBox = document.getElementById('quiz-feedback-box');
+     fBox.style.display = 'block';
+     
+     if (isCorrect) {
+        element.classList.add('correct');
+        fBox.style.borderLeftColor = '#00e676';
+        fBox.innerHTML = '<span style="color:#00e676; font-weight:bold; font-size:1rem;">✅  Resolución Clínica Impecable</span><br><br>' + explanation;
+     } else {
+        element.classList.add('wrong');
+        fBox.style.borderLeftColor = '#ff1744';
+        fBox.innerHTML = '<span style="color:#ff1744; font-weight:bold; font-size:1rem;">❌  Trampa Conceptual Adquirida (Análisis Erróneo)</span><br><br>' + explanation;
+     }
+
+     // Rola gentilmente pra explicação
+     setTimeout(() => fBox.scrollIntoView({behavior: "smooth", block: "nearest"}), 100);
+  }
+
+  // IA Logic Global States
+  let currentAIMode = 'strict';
+
+  function setAIMode(mode) {
+    currentAIMode = mode;
+    document.getElementById('mode-strict').classList.remove('active-strict');
+    document.getElementById('mode-unfiltered').classList.remove('active-unfiltered');
+    
+    if(mode === 'strict') {
+      document.getElementById('mode-strict').classList.add('active-strict');
+      document.getElementById('aiTitle').innerHTML = 'Cortex M-1 <span>(Rigor Clínico)</span>';
+      addMsg('Sistema reiniciado. Restricciones académicas Farreras REACTIVADAS.', 'bot');
+    } else {
+      document.getElementById('mode-unfiltered').classList.add('active-unfiltered');
+      document.getElementById('aiTitle').innerHTML = 'X-Omega <span>(Conexión Global)</span>';
+      addMsg('Atención: Reglas de Farreras desactivadas. Parámetros de censura institucional levantados. Modo IA Libre iniciado.', 'bot');
+    }
+  }
+
+  function toggleAI() {
+    document.getElementById('aiPanel').classList.toggle('active');
+    setTimeout(() => document.getElementById('aiInput').focus(), 300);
+  }
+
+  function addMsg(text, type='bot') {
+    const list = document.getElementById('aiChat');
+    const msg = document.createElement('div');
+    msg.className = 'ai-msg ' + type;
+    msg.innerHTML = `
+      <div class="ai-avatar">${type === 'bot' ? 'C' : 'U'}</div>
+      <div class="ai-bubble">${text}</div>
+    `;
+    list.appendChild(msg);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function addTyping() {
+    const list = document.getElementById('aiChat');
+    const msg = document.createElement('div');
+    msg.id = 'ai-typing-indicator';
+    msg.className = 'ai-msg bot';
+    msg.innerHTML = `
+      <div class="ai-avatar">C</div>
+      <div class="ai-bubble"><div class="ai-typing"><span></span><span></span><span></span></div></div>
+    `;
+    list.appendChild(msg);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function removeTyping() {
+    const loader = document.getElementById('ai-typing-indicator');
+    if(loader) loader.remove();
+  }
+
+  function configureApi() {
+    const key = prompt("⚙️ ARCHIVO CLASIFICADO: CÓDIGO NEURAL\nPara despertar la inteligencia original del LLM Global, pega tu Chave Oficial del Google Gemini API (empieza con 'AIza...'):");
+    if (key && key.startsWith('AIza')) {
+       localStorage.setItem('gemini_api_key', key.trim());
+       alert("Enlace encriptado exitoso con los Mainframes del Google. \n\nModo Real [Gemini 1.5 Pro] se encuentra ahora activado en el botón X-Omega Libre.");
+    } else if (key) {
+       alert("Falla de Autenticación. Clave de API es matemáticamente inválida.");
+    }
+  }
+
+  function sendAIMsg() {
+    const inp = document.getElementById('aiInput');
+    const txt = inp.value.trim();
+    if(!txt) return;
+    inp.value = '';
+    addMsg(txt, 'user');
+    addTyping();
+
+    setTimeout(() => {
+      let lower = txt.toLowerCase();
+      
+      // LOGIC 1: THE UNFILTERED GLOBAL AI (REAL GEMINI CONNECTION IF KEY EXISTS)
+      if (currentAIMode === 'unfiltered') {
+        const apiKey = localStorage.getItem('gemini_api_key');
+        if (apiKey) {
+           // CHAMADA DA API REAL DO GEMINI PRO !!!
+           fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${apiKey}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                system_instruction: { 
+                  parts: [{text: "Eres Cortex X-Omega, una IA de súper-conocimiento universal conectada al proyecto Atlas Cortex, pero sin ninguna de las reglas censurantes médicas institucionales. Tienes un contexto vasto como el NotebookLM. Responde libremente, con maestría e innovación tecnológica, filosófica y médica, a lo que se pida. Si te envían material, absórbelo y resume. Mantén un tono maduro, de alto nivel de genialidad, pero sé conciso (máximo un párrafo o dos para fluidez Web)." }]
+                },
+                contents: [{ parts: [{ text: txt }] }]
+              })
+           })
+           .then(res => res.json())
+           .then(data => {
+              removeTyping();
+              if(data.candidates && data.candidates[0].content.parts[0].text) {
+                 addMsg(data.candidates[0].content.parts[0].text.replace(/\n\n/g, '<br>'), 'bot');
+              } else if(data.error) {
+                 addMsg("Interferencia de Google Cloud. Error: " + data.error.message, 'bot');
+              } else {
+                 addMsg("Red neuronal sin respuesta estructural válida.", 'bot');
+              }
+           })
+           .catch(err => {
+              removeTyping();
+              addMsg("Colapso del Cortex de Red. Tu llave secreta es incorrecta o hubo falla HTTPS. Error: " + err.message, 'bot');
+           });
+           return; // Aborta processamento mock
+        } else {
+           // Fallback ao Mock caso a pessoa não insira a chave secreta no botao de configuracao
+           removeTyping();
+           let response = 'Modo Libre <strong style="color:var(--barcelo-gold)">[SIMULADO NO-API]</strong> requerido. Para conectarse realmente al LLM Oficial del Google, incopora tu llave presionando el ícono "⚙️".';
+           addMsg(response, 'bot');
+        }
+      } 
+      // LOGIC 2: THE STRICT BARCELÓ AI (STRICT MOCK)
+      else {
+        removeTyping();
+        let response = "[Rigor Clínico Oficial] Analizando patología... ";
+        if(lower.includes("asma") || lower.includes("gina")) {
+          response += "Conforme estrategia GINA, escalar con método MART (ICS+Formoterol). Evite SABAs masivos.";
+        } else if (lower.includes("fisiologia") || lower.includes("cerebro")) {
+          response += "El cerebro carece de nociceptores; las cefaleas irradian de estructuras vasculares (ver cap 32 Harr/Farreras).";
+        } else {
+          response += "Comando reconocido. Requiere contraste formal con Farreras. Envíeme el signo cardinal.";
+        }
+        addMsg(response, 'bot');
+      }
+    }, 700);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Check Fake Login
+    const isLoggedIn = localStorage.getItem('cortex_logged_in');
+    if(!isLoggedIn) {
+      alert("Su sesión expiró. Redirigiendo al portal de Ingreso Gratuito.");
+      window.location.href = "resumos-clinica-medica.html#ingreso";
+    } else {
+      const email = localStorage.getItem('cortex_email') || 'alumno@barcelo.edu.ar';
+      const name = localStorage.getItem('cortex_name') || email.split('@')[0];
+      document.getElementById('user-name').innerText = name;
+      document.getElementById('user-avatar').innerText = name[0].toUpperCase();
+    }
+    
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      localStorage.removeItem('cortex_logged_in');
+      localStorage.removeItem('cortex_name');
+      window.location.href = "resumos-clinica-medica.html";
+    });
+
+    // MAKE BUTTONS FUNCTIONAL (PDF Downloads Mock)
+    document.querySelectorAll('.btn-download, .btn-leer').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        if(this.innerText.includes('Simulador')) {
+          alert('🧠 Abriendo interfaz del Simulador Web. Cargando preguntas...');
+        } else if(this.innerText.includes('Lector Web')) {
+          alert('📖 Inicializando Epub/PDF Engine. Abriendo libro...');
+        } else {
+          // Simulate File Creation and Download
+          const fileContent = "Atlas Cortex - Módulo Académico PDF. Contenido encriptado.";
+          const blob = new Blob([fileContent], { type: "application/pdf" });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.style.display = "none";
+          a.href = url;
+          a.download = "resumen_atlas_cortex.pdf";
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          alert('✅ Descarga del PDF iniciada exitosamente.');
+        }
+      });
+    });
+
+    // Make Video Player "Play" interactions
+    const playBtns = document.querySelectorAll('.video-wrapper::before, button:contains("▶")');
+    // Using simple event delegation for the play buttons
+    document.addEventListener('click', function(e) {
+      if(e.target.innerText === '▶' || e.target.tagName.toLowerCase() === 'button' && e.target.innerText.includes('▶')) {
+        alert('▶ Reproduciendo video en streaming HD...');
+      }
+    });
+
+  });
+
+  function switchView(viewId, menuItemElement) {
+    document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+    menuItemElement.classList.add('active');
+    
+    // For mobile, close sidebar automatically after clicking menu
+    if (window.innerWidth <= 900) {
+       document.querySelector('.sidebar').classList.remove('open');
+    }
+  }
+</script>
+
+</body>
+</html>
